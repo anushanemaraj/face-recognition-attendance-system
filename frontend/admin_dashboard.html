@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - FaceTrack AI</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div id="page-app">
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-head">
+      <div class="s-logo"><i class="fas fa-id-card-clip"></i></div>
+      <span class="s-title"><b>FaceTrack</b> AI</span>
+      <button class="s-toggle" onclick="toggleSidebar()">
+        <i id="toggle-icon" class="fas fa-chevron-left"></i>
+      </button>
+    </div>
+
+    <nav class="s-nav">
+      <span class="s-label">MAIN MENU</span>
+      <div class="s-item active" onclick="goTo('dashboard', this)">
+        <i class="fas fa-chart-line"></i>
+        <span>Dashboard</span>
+      </div>
+      <div class="s-item" onclick="goTo('employees', this)">
+        <i class="fas fa-users"></i>
+        <span>Employees</span>
+      </div>
+      <div class="s-item" onclick="goTo('face-reg', this)">
+        <i class="fas fa-user-plus"></i>
+        <span>Face Registration</span>
+      </div>
+      <div class="s-item" onclick="goTo('attendance', this)">
+        <i class="fas fa-calendar-check"></i>
+        <span>Attendance Logs</span>
+      </div>
+      <div class="s-item" onclick="goTo('analytics', this)">
+        <i class="fas fa-chart-pie"></i>
+        <span>Analytics</span>
+      </div>
+      <div class="s-item" onclick="goTo('reports', this)">
+        <i class="fas fa-file-invoice"></i>
+        <span>Reports</span>
+      </div>
+
+      <span class="s-label">SYSTEM</span>
+      <div class="s-item s-logout" onclick="doLogout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+      </div>
+    </nav>
+
+    <div class="s-foot">
+      <div class="s-avatar">AD</div>
+      <div class="s-foot-info">
+        <span>Admin User</span>
+        <small>Super Admin</small>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="main" class="main">
+    <!-- TOP BAR -->
+    <header class="navbar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="mob-btn" onclick="toggleMob()"><i class="fas fa-bars"></i></button>
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" id="top-search" placeholder="Search employees, ID, dept...">
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="date-pill">
+          <i class="fas fa-calendar-day"></i>
+          <span id="today-date">Monday, 15 Jan 2024</span>
+        </span>
+        
+        <button class="icon-btn" onclick="toggleNotif()">
+          <i class="fas fa-bell"></i>
+          <span class="dot" id="notif-dot">0</span>
+        </button>
+        
+        <div class="nav-profile" onclick="toggleSettings()">
+          <div class="nav-avatar">AD</div>
+          <div style="display:flex;flex-direction:column">
+            <span style="font-size:13px;font-weight:600">Admin User</span>
+            <span style="font-size:11px;color:#64748b">Super Admin</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATION BOX -->
+      <div id="notif-box" style="display:none;position:fixed;top:68px;right:150px;width:300px;background:#ffffff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 8px 24px rgba(2,6,23,0.08);z-index:500">
+        <div style="padding:12px 14px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px;font-weight:700">Notifications</span>
+          <span id="notif-count" style="background:#eaf2ff;color:#2563eb;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">0 new</span>
+        </div>
+        <div id="notif-list">
+          <!-- populated by js -->
+        </div>
+      </div>
+
+      <!-- SETTINGS BOX -->
+      <div id="settings-box" style="display:none;position:fixed;top:68px;right:22px;width:240px;background:#ffffff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 8px 24px rgba(2,6,23,0.08);z-index:500">
+        <div style="padding:16px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:12px">
+          <div class="s-avatar">AD</div>
+          <div>
+            <h4 style="font-size:14px;margin:0">Admin User</h4>
+            <p style="font-size:11px;color:#64748b;margin:2px 0 0">admin@facetrack.io</p>
+          </div>
+        </div>
+        <div style="padding:8px">
+          <div class="notif-row" onclick="openAdminProfileModal()">
+            <i class="fas fa-user-circle" style="width:20px;color:#64748b"></i>
+            <span style="font-size:13px">My Profile</span>
+          </div>
+          <div class="notif-row" onclick="openEmployeesFromSettings()">
+            <i class="fas fa-users-cog" style="width:20px;color:#64748b"></i>
+            <span style="font-size:13px">Manage Users</span>
+          </div>
+          <div class="notif-row" onclick="openResetSystem()">
+            <i class="fas fa-rotate-left" style="width:20px;color:#dc2626"></i>
+            <span style="font-size:13px;color:#dc2626">Reset System</span>
+          </div>
+          <div style="height:1px;background:#e5e7eb;margin:8px 0"></div>
+          <div class="notif-row" onclick="doLogout()">
+            <i class="fas fa-sign-out-alt" style="width:20px;color:#64748b"></i>
+            <span style="font-size:13px">Logout</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="content">
+
+      <!-- DASHBOARD -->
+      <section id="sec-dashboard" class="sec active">
+        <div class="page-hdr">
+          <div>
+            <h2>Dashboard Overview</h2>
+            <p>Welcome back, Admin! Here's today's attendance summary.</p>
+          </div>
+          <button class="btn-primary" onclick="goTo('face-reg')"><i class="fas fa-user-plus"></i> New Registration</button>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card blue">
+            <div class="stat-ico"><i class="fas fa-users"></i></div>
+            <div class="stat-body">
+              <span class="stat-lbl">Total Employees</span>
+              <h2 class="stat-num" id="total-emps">0</h2>
+            </div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-ico"><i class="fas fa-user-check"></i></div>
+            <div class="stat-body">
+              <span class="stat-lbl">Present Today</span>
+              <h2 class="stat-num" id="present-today">0</h2>
+            </div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-ico"><i class="fas fa-user-xmark"></i></div>
+            <div class="stat-body">
+              <span class="stat-lbl">Absent Today</span>
+              <h2 class="stat-num" id="absent-today">0</h2>
+            </div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-ico"><i class="fas fa-percent"></i></div>
+            <div class="stat-body">
+              <span class="stat-lbl">Attendance %</span>
+              <h2 class="stat-num" id="attendance-percent">0</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="chart-card span2">
+            <div class="chart-hdr"><h3>Weekly Attendance Trend</h3></div>
+            <canvas id="weekChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-hdr"><h3>Today's Ratio</h3></div>
+            <canvas id="pieChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-hdr"><h3>Monthly Average</h3></div>
+            <canvas id="monthChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px">
+          <div class="card-hdr">
+            <h3>Recent Check-ins</h3>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Dept</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recent-body">
+                <!-- populated by js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- EMPLOYEES -->
+      <section id="sec-employees" class="sec">
+        <div class="page-hdr">
+          <div>
+            <h2>Employee Management</h2>
+            <p>Manage employee records and details.</p>
+          </div>
+          <button class="btn-primary" onclick="openModal('emp-modal')"><i class="fas fa-plus"></i> Add Employee</button>
+        </div>
+
+        <div class="card">
+          <div class="filter-grid" style="margin-bottom:16px">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" id="emp-search" placeholder="Search by name, ID..." oninput="filterEmps()">
+            </div>
+            <select class="sel" id="dept-filter" onchange="filterEmps()">
+              <option value="">All Departments</option>
+              <option value="IT">IT</option>
+              <option value="HR">HR</option>
+              <option value="Finance">Finance</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Operations">Operations</option>
+            </select>
+          </div>
+
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Department</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="emp-body">
+                <!-- populated by js -->
+              </tbody>
+            </table>
+          </div>
+          <div class="pager" id="emp-pager"></div>
+        </div>
+      </section>
+
+      <!-- FACE REGISTRATION -->
+      <section id="sec-face-reg" class="sec">
+        <div class="page-hdr">
+          <div>
+            <h2>Face Registration</h2>
+            <p>Register a new employee and capture face data for recognition.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Form Card -->
+          <div class="card">
+            <div class="card-hdr"><h3>1. Employee Details</h3></div>
+            <form id="reg-form" onsubmit="return false;">
+              <div class="field-group" style="margin-bottom:12px">
+                <label class="lbl">Employee ID <span style="color:red">*</span></label>
+                <input type="text" class="inp" id="reg-id" placeholder="EMP001" required>
+              </div>
+              <div class="field-group" style="margin-bottom:12px">
+                <label class="lbl">Full Name <span style="color:red">*</span></label>
+                <input type="text" class="inp" id="reg-name" placeholder="John Doe" required>
+              </div>
+              <div class="field-group" style="margin-bottom:12px">
+                <label class="lbl">Department <span style="color:red">*</span></label>
+                <select class="sel" id="reg-dept" style="width:100%" required>
+                  <option value="">Select Dept</option>
+                  <option value="IT">IT</option>
+                  <option value="HR">HR</option>
+                  <option value="Finance">Finance</option>
+                  <option value="Marketing">Marketing</option>
+                  <option value="Operations">Operations</option>
+                </select>
+              </div>
+              <div class="field-group" style="margin-bottom:12px">
+                <label class="lbl">Email Address</label>
+                <input type="email" class="inp" id="reg-email" placeholder="john@example.com">
+              </div>
+              <div class="field-group" style="margin-bottom:16px">
+                <label class="lbl">Phone Number</label>
+                <input type="text" class="inp" id="reg-phone" placeholder="+91 9876543210">
+              </div>
+              <button type="button" class="btn-primary" onclick="registerEmployee()" style="width:100%">
+                <i class="fas fa-save"></i> Register Employee Info
+              </button>
+            </form>
+          </div>
+
+          <!-- Camera Card -->
+          <div class="card">
+            <div class="card-hdr">
+              <h3>2. Face Capture</h3>
+              <div id="cap-status">
+                <span class="badge" style="background:#f1f5f9;color:#64748b">Awaiting capture</span>
+              </div>
+            </div>
+
+            <div class="cam-box">
+              <video id="cam-feed" autoplay playsinline style="display:none;width:100%;height:100%;object-fit:cover"></video>
+              <div id="cam-idle" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+                <i class="fas fa-camera" style="font-size:32px;color:#94a3b8"></i>
+                <p style="font-size:13px;color:#64748b">Camera is currently off</p>
+                <button type="button" class="btn-primary" id="open-cam" onclick="openCam()">Open Camera</button>
+              </div>
+              <canvas id="snap-canvas" style="display:none"></canvas>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:14px">
+              <button type="button" class="btn-outline" id="stop-cam" onclick="stopCam()" disabled><i class="fas fa-video-slash"></i> Stop</button>
+              <button type="button" class="btn-primary" id="cap-btn" onclick="captureImg()" disabled><i class="fas fa-camera"></i> Capture Face</button>
+            </div>
+
+            <div style="margin-top:18px">
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+                <span>Progress</span>
+                <span id="cap-count">0</span>/5 captured
+              </div>
+              <div style="height:6px;background:#f1f5f9;border-radius:10px;overflow:hidden">
+                <div id="cap-bar" style="height:100%;background:#2563eb;width:0%;transition:width 0.3s"></div>
+              </div>
+            </div>
+
+            <div class="cap-previews" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px">
+              <div class="prev-slot"><i class="fas fa-image"></i></div>
+              <div class="prev-slot"><i class="fas fa-image"></i></div>
+              <div class="prev-slot"><i class="fas fa-image"></i></div>
+              <div class="prev-slot"><i class="fas fa-image"></i></div>
+              <div class="prev-slot"><i class="fas fa-image"></i></div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-top:18px">
+              <button type="button" class="btn-outline" onclick="clearCaps()"><i class="fas fa-trash"></i> Clear</button>
+              <button type="button" class="btn-primary" onclick="saveFace()"><i class="fas fa-cloud-upload-alt"></i> Save Face Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ATTENDANCE LOGS -->
+      <section id="sec-attendance" class="sec">
+        <div class="page-hdr">
+          <div>
+            <h2>Attendance Logs</h2>
+            <p>Real-time view of employee check-ins and check-outs.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="filter-grid" style="margin-bottom:16px">
+            <div class="search-box">
+              <i class="fas fa-search"></i>
+              <input type="text" id="att-search" placeholder="Search by name, ID..." oninput="filterAtt()">
+            </div>
+            <input type="date" class="inp" id="att-date" onchange="filterAtt()">
+            <select class="sel" id="att-dept" onchange="filterAtt()">
+              <option value="">All Depts</option>
+              <option value="IT">IT</option>
+              <option value="HR">HR</option>
+              <option value="Finance">Finance</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Operations">Operations</option>
+            </select>
+            <button class="btn-outline" onclick="clearAtt()">Clear Filters</button>
+          </div>
+
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Dept</th>
+                  <th>Date</th>
+                  <th>Login</th>
+                  <th>Logout</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="att-body">
+                <!-- populated by js -->
+              </tbody>
+            </table>
+          </div>
+          <div class="pager" id="att-pager"></div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section id="sec-analytics" class="sec">
+        <div class="page-hdr">
+          <div>
+            <h2>Analytics Insights</h2>
+            <p>Visual breakdown of attendance performance and trends.</p>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card blue">
+            <div class="stat-body">
+              <span class="stat-lbl">System Total</span>
+              <h2 id="analytics-total">0</h2>
+            </div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-body">
+              <span class="stat-lbl">Present (Avg)</span>
+              <h2 id="analytics-present">0</h2>
+            </div>
+          </div>
+          <div class="stat-card red">
+            <div class="stat-body">
+              <span class="stat-lbl">Absent (Avg)</span>
+              <h2 id="analytics-absent">0</h2>
+            </div>
+          </div>
+          <div class="stat-card amber">
+            <div class="stat-body">
+              <span class="stat-lbl">Efficiency</span>
+              <h2 id="analytics-percent">0%</h2>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-grid" style="margin-top:18px">
+          <div class="chart-card span2">
+            <div class="chart-hdr"><h3>Daily Attendance (Last 30 Days)</h3></div>
+            <canvas id="a-daily"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-hdr"><h3>Attendance Composition</h3></div>
+            <canvas id="a-pie"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-hdr"><h3>Monthly Attendance</h3></div>
+            <canvas id="a-month"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-hdr"><h3>Dept Efficiency (%)</h3></div>
+            <canvas id="a-dept"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="sec-reports" class="sec">
+        <div class="page-hdr">
+          <div>
+            <h2>Reports Generator</h2>
+            <p>Export attendance data in PDF or CSV formats.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="filter-grid" style="margin-bottom:16px">
+            <select class="sel" id="rep-dept">
+              <option value="">All Departments</option>
+              <option value="IT">IT</option>
+              <option value="HR">HR</option>
+              <option value="Finance">Finance</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Operations">Operations</option>
+            </select>
+            <input type="date" class="inp" id="rep-from">
+            <input type="date" class="inp" id="rep-to">
+            <button class="btn-primary" onclick="genReport()"><i class="fas fa-sync"></i> Preview</button>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <span id="rep-badge" class="badge" style="background:#f1f5f9;color:#64748b">0 records selected</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn-outline" onclick="exportCSV()"><i class="fas fa-file-csv"></i> CSV</button>
+              <button class="btn-primary" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Dept</th>
+                  <th>Present</th>
+                  <th>Absent</th>
+                  <th>Attendance %</th>
+                </tr>
+              </thead>
+              <tbody id="rep-body">
+                <!-- populated by js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </main>
+</div>
+
+<!-- MODALS -->
+<div id="toast-box"></div>
+
+<script src="/js/main.js"></script>
+<script src="/js/charts.js"></script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Face Recognition Attendance System</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body id="page-login">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="login-card">
+    <div class="login-top">
+      <div class="login-icon">
+        <i class="fas fa-fingerprint"></i>
+      </div>
+      <div>
+        <h2>FaceTrack <span>AI</span></h2>
+        <p>Face Recognition Attendance</p>
+      </div>
+    </div>
+
+    <div id="errorBox"></div>
+
+    <div class="tabs">
+      <button type="button" class="tab active" id="adminTab">Admin Portal</button>
+      <button type="button" class="tab" id="employeeTab">Employee Portal</button>
+    </div>
+
+    <form id="loginForm">
+      <input type="hidden" id="role" value="admin">
+
+      <div class="field-group" id="employeeField" style="display:none">
+        <label>Employee ID</label>
+        <div class="field-wrap">
+          <i class="fas fa-id-card-clip"></i>
+          <input type="text" id="employee_id" placeholder="e.g. EMP101">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Username</label>
+        <div class="field-wrap">
+          <i class="fas fa-user"></i>
+          <input type="text" id="username" placeholder="Enter username" required>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Password</label>
+        <div class="field-wrap">
+          <i class="fas fa-lock"></i>
+          <input type="password" id="password" placeholder="Enter password" required>
+          <button type="button" class="toggle-pass" id="togglePassword">
+            <i class="fas fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="login-row">
+        <label class="login-remember">
+          <input type="checkbox" id="rememberMe">
+          <span>Remember me</span>
+        </label>
+        <button type="button" class="login-link" onclick="showForgotInfo()">
+          Forgot Password?
+        </button>
+      </div>
+
+      <button class="btn-login" type="submit">
+        <span>Sign In to Dashboard</span>
+        <i class="fas fa-arrow-right"></i>
+      </button>
+    </form>
+
+    <div class="login-helper">
+      <b>Quick Access Guide:</b>
+      <p id="helperText">Admin: use admin/admin123 credentials.</p>
+    </div>
+
+    <div class="login-footer">
+      <p>&copy; 2024 FaceTrack AI. All rights reserved.</p>
+    </div>
+  </div>
+
+<script>
+const adminTab = document.getElementById("adminTab");
+const employeeTab = document.getElementById("employeeTab");
+const roleInput = document.getElementById("role");
+const employeeField = document.getElementById("employeeField");
+const employeeId = document.getElementById("employee_id");
+const usernameInput = document.getElementById("username");
+const passwordInput = document.getElementById("password");
+const togglePassword = document.getElementById("togglePassword");
+const rememberMe = document.getElementById("rememberMe");
+const form = document.getElementById("loginForm");
+const errorBox = document.getElementById("errorBox");
+const helperText = document.getElementById("helperText");
+
+function setRole(role){
+  roleInput.value = role;
+
+  if(role === "admin"){
+    adminTab.classList.add("active");
+    employeeTab.classList.remove("active");
+    employeeField.style.display = "none";
+    employeeId.required = false;
+    employeeId.value = "";
+    usernameInput.value = "admin";
+    helperText.innerText = "Admin: use admin/admin123 credentials.";
+  } else {
+    employeeTab.classList.add("active");
+    adminTab.classList.remove("active");
+    employeeField.style.display = "block";
+    employeeId.required = true;
+    usernameInput.value = "employee";
+    helperText.innerText = "Employee: use employee/emp123 credentials + your Employee ID.";
+  }
+
+  passwordInput.value = "";
+  hideError();
+}
+
+adminTab.addEventListener("click", () => setRole("admin"));
+employeeTab.addEventListener("click", () => setRole("employee"));
+
+togglePassword.addEventListener("click", function(){
+  const isPassword = passwordInput.type === "password";
+  passwordInput.type = isPassword ? "text" : "password";
+  this.innerHTML = isPassword
+    ? '<i class="fas fa-eye-slash"></i>'
+    : '<i class="fas fa-eye"></i>';
+});
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  hideError();
+
+  const role = roleInput.value;
+  const username = usernameInput.value.trim();
+  const password = passwordInput.value.trim();
+  const empId = employeeId.value.trim().toUpperCase();
+
+  if(!username || !password){
+    showError("Please enter username and password.");
+    return;
+  }
+
+  if(role === "employee" && !empId){
+    showError("Please enter Employee ID.");
+    return;
+  }
+
+  if(role === "admin"){
+    if(!(username === "admin" && password === "admin123")){
+      showError("Invalid admin username or password.");
+      return;
+    }
+  }
+
+  if(role === "employee"){
+    if(!(username === "employee" && password === "emp123")){
+      showError("Invalid employee username or password.");
+      return;
+    }
+  }
+
+  try {
+    if(rememberMe.checked){
+      localStorage.setItem("saved_role", role);
+      localStorage.setItem("saved_username", username);
+      localStorage.setItem("saved_employee_id", empId);
+    } else {
+      localStorage.removeItem("saved_role");
+      localStorage.removeItem("saved_username");
+      localStorage.removeItem("saved_employee_id");
+    }
+
+    const formData = new FormData();
+    formData.append("role", role);
+    formData.append("employee_id", empId);
+    formData.append("username", username);
+    formData.append("password", password);
+
+    const res = await fetch("/login", {
+      method: "POST",
+      body: formData
+    });
+
+    if(res.redirected){
+      window.location.href = res.url;
+      return;
+    }
+
+    // If not redirected, it might be an error response
+    try {
+      const result = await res.json();
+      showError(result.message || "Login failed.");
+    } catch (e) {
+      showError("Login failed. Please check your credentials.");
+    }
+  } catch (error) {
+    console.error(error);
+    showError("Server error during login.");
+  }
+});
+
+function showError(msg){
+  errorBox.innerText = msg;
+  errorBox.style.display = "block";
+}
+
+function hideError(){
+  errorBox.style.display = "none";
+  errorBox.innerText = "";
+}
+
+function showForgotInfo(){
+  showError("Forgot password flow is not connected yet. Use your assigned credentials for now.");
+}
+
+window.onload = function(){
+  const savedRole = localStorage.getItem("saved_role");
+  const savedUsername = localStorage.getItem("saved_username");
+  const savedEmployeeId = localStorage.getItem("saved_employee_id");
+
+  if(savedRole === "employee"){
+    setRole("employee");
+    if(savedUsername) usernameInput.value = savedUsername;
+    if(savedEmployeeId) employeeId.value = savedEmployeeId;
+    rememberMe.checked = true;
+  } else if(savedRole === "admin"){
+    setRole("admin");
+    if(savedUsername) usernameInput.value = savedUsername;
+    rememberMe.checked = true;
+  } else {
+    setRole("admin");
+  }
+};
+</script>
+
+</body>
+</html>

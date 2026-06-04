@@ -1,0 +1,10 @@
+Flask
+gunicorn
+opencv-python
+opencv-contrib-python
+numpy
+pandas
+reportlab
+Pillow
+face-recognition
+dlib

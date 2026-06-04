@@ -1,0 +1,33 @@
+# Database files
+*.db
+database/attendance.db
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+.venv/
+
+# Environment variables
+.env
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Face datasets (can become very large)
+dataset/
+# OR use:
+# dataset/EMP*/
+
+# Reports generated at runtime
+reports/*.pdf
+reports/*.csv
+
+# Logs
+*.log

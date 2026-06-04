@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Employee Dashboard - FaceTrack</title>   
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div id="page-app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="s-logo"><i class="fas fa-user-circle"></i></div>
+      <span class="s-title"><b>Employee</b> Panel</span>
+      <button class="s-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-chevron-left" id="toggle-icon"></i>
+      </button>
+    </div>
+
+    <nav class="s-nav">
+      <span class="s-label">MAIN</span>
+      <a class="s-item active" onclick="goTo('dashboard',this)">
+        <i class="fas fa-chart-pie"></i><span>Dashboard</span>
+      </a>
+      <a class="s-item" onclick="goTo('attendance',this)">
+        <i class="fas fa-calendar-check"></i><span>My Attendance</span>
+      </a>
+      <a class="s-item" onclick="goTo('profile',this)">
+        <i class="fas fa-id-card"></i><span>Profile</span>
+      </a>
+
+      <span class="s-label">SYSTEM</span>
+      <a class="s-item s-logout" onclick="doLogout()">
+        <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+      </a>
+    </nav>
+
+    <div class="s-foot">
+      <div class="s-avatar">EM</div>
+      <div class="s-foot-info">
+        <span>Employee Name</span>
+        <small>EMP000</small>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main" id="main">
+    <header class="navbar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="mob-btn" onclick="toggleMob()"><i class="fas fa-bars"></i></button>
+        <div class="search-box">
+          <i class="fas fa-search"></i>
+          <input type="text" placeholder="Search records..." id="historySearch"/>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="icon-btn" onclick="toggleEmpNotif()" id="emp-notif-btn">
+          <i class="fas fa-bell"></i>
+          <span class="dot" id="emp-notif-dot">0</span>
+        </button>
+        <div class="nav-profile">
+          <div class="nav-avatar">EM</div>
+          <div>
+            <div id="nav-emp-name" style="font-size:13px;font-weight:600">Employee Name</div>
+            <div id="nav-emp-email" style="font-size:11px;color:#6b7280">employee@company.com</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- DASHBOARD -->
+      <section id="sec-dashboard" class="sec active">
+        <div class="page-hdr">
+          <div>
+            <h2>Employee Dashboard</h2>
+            <p>Track your attendance and profile details.</p>
+          </div>
+          <span class="date-pill"><i class="fas fa-calendar-alt"></i> <span id="today-date"></span></span>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card blue">
+            <div class="stat-ico"><i class="fas fa-id-badge"></i></div>
+            <div class="stat-body">
+              <div class="stat-num" id="stat-emp-id" style="font-size:20px">---</div>
+              <div class="stat-lbl">Employee ID</div>
+            </div>
+            <div class="stat-tag info"><i class="fas fa-user"></i> Active</div>
+          </div>
+
+          <div class="stat-card green">
+            <div class="stat-ico"><i class="fas fa-sign-in-alt"></i></div>
+            <div class="stat-body">
+              <div class="stat-num" id="loginTime">--:--</div>
+              <div class="stat-lbl">Login Time</div>
+            </div>
+            <div class="stat-tag up"><i class="fas fa-check"></i> Today</div>
+          </div>
+
+          <div class="stat-card red">
+            <div class="stat-ico"><i class="fas fa-sign-out-alt"></i></div>
+            <div class="stat-body">
+              <div class="stat-num" id="logoutTime">--:--</div>
+              <div class="stat-lbl">Logout Time</div>
+            </div>
+            <div class="stat-tag info"><i class="fas fa-clock"></i> Pending</div>
+          </div>
+
+          <div class="stat-card amber">
+            <div class="stat-ico"><i class="fas fa-calendar-day"></i></div>
+            <div class="stat-body">
+              <div class="stat-num" id="todayStatus" style="font-size:20px">--</div>
+              <div class="stat-lbl">Today's Status</div>
+            </div>
+            <div class="stat-tag up"><i class="fas fa-chart-line"></i> Info</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-hdr">
+              <h3><i class="fas fa-camera" style="color:#2563eb"></i> Mark Attendance</h3>
+            </div>
+
+            <div class="cam-box" id="cam-box">
+              <div id="cam-idle" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+                <div style="position:relative;width:90px;height:90px;display:flex;align-items:center;justify-content:center">
+                  <div style="position:absolute;top:0;left:0;width:16px;height:16px;border-top:2px solid #2563eb;border-left:2px solid #2563eb"></div>
+                  <div style="position:absolute;top:0;right:0;width:16px;height:16px;border-top:2px solid #2563eb;border-right:2px solid #2563eb"></div>
+                  <div style="position:absolute;bottom:0;left:0;width:16px;height:16px;border-bottom:2px solid #2563eb;border-left:2px solid #2563eb"></div>
+                  <div style="position:absolute;bottom:0;right:0;width:16px;height:16px;border-bottom:2px solid #2563eb;border-right:2px solid #2563eb"></div>
+                  <i class="fas fa-user-circle" style="font-size:50px;color:#374151"></i>
+                </div>
+                <p style="color:#6b7280;font-size:13px">Camera inactive</p>
+              </div>
+
+              <video id="cam-feed" autoplay playsinline style="display:none;width:100%;height:100%;object-fit:cover;border-radius:8px"></video>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+              <button class="btn-primary" id="open-cam" onclick="openCam()"><i class="fas fa-video"></i> Open Camera</button>
+              <button class="btn-success" onclick="checkIn()"><i class="fas fa-sign-in-alt"></i> Check In</button>
+              <button class="btn-danger" onclick="checkOut()"><i class="fas fa-sign-out-alt"></i> Check Out</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hdr">
+              <h3><i class="fas fa-chart-line" style="color:#2563eb"></i> Attendance Analytics</h3>
+            </div>
+            <canvas id="attendanceChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- ATTENDANCE -->
+      <section id="sec-attendance" class="sec">
+        <div class="page-hdr">
+          <div>
+            <h2>My Attendance History</h2>
+            <p>View your full check-in and check-out logs.</p>
+          </div>
+        </div>
+
+        <div class="card" style="overflow:hidden">
+          <div style="overflow-x:auto">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Check In</th>
+                  <th>Check Out</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="att-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="sec-profile" class="sec">
+        <div class="page-hdr">
+          <div>
+            <h2>My Profile</h2>
+            <p>Manage your personal employee information.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="profile-grid">
+            <div class="profile-item">
+              <span>Employee ID</span>
+              <strong id="prof-id">---</strong>
+            </div>
+            <div class="profile-item">
+              <span>Full Name</span>
+              <strong id="prof-name">---</strong>
+            </div>
+            <div class="profile-item">
+              <span>Department</span>
+              <strong id="prof-dept">---</strong>
+            </div>
+            <div class="profile-item">
+              <span>Email Address</span>
+              <strong id="prof-email">---</strong>
+            </div>
+            <div class="profile-item">
+              <span>Phone Number</span>
+              <strong id="prof-phone">---</strong>
+            </div>
+            <div class="profile-item">
+              <span>Account Status</span>
+              <strong><span class="badge active">Active</span></strong>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="emp-notif-box" style="display:none;position:fixed;top:68px;right:16px;width:300px;background:#ffffff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 8px 24px rgba(2,6,23,0.08);z-index:500">
+  <div style="padding:12px 14px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:13px;font-weight:700">Notifications</span>
+    <span id="emp-notif-count" style="background:#eaf2ff;color:#2563eb;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600">0 new</span>
+  </div>
+  <div id="emp-notif-list">
+    <div class="notif-row unread">
+      <div class="n-ico blue"><i class="fas fa-bell"></i></div>
+      <div>
+        <p style="font-size:12px;margin-bottom:2px">No new notifications</p>
+        <small style="color:#6b7280">Just now</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-box"></div>
+
+<script>
+  let EMPLOYEE = {};
+  let attendance = [];
+  let camStream = null;
+  let collapsed = false;
+  let CURRENT_EMPLOYEE_ID = '';
+  let employeeNotifications = [];
+
+  window.onload = async function(){
+    const d = new Date();
+    document.getElementById('today-date').textContent =
+      d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+    const ok = await loadCurrentEmployee();
+    if (!ok) return;
+
+    await loadEmployeeAttendance();
+
+    const searchInput = document.getElementById('historySearch');
+    if(searchInput){
+      searchInput.addEventListener('input', function(){
+        filterAttendance(this.value);
+      });
+    }
+  };
+
+  async function loadCurrentEmployee(){
+    try{
+      const res = await fetch('/api/me');
+      const result = await res.json();
+
+      if(!result.success || result.data.role !== 'employee'){
+        toast(result.message || 'Please login first','error');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1000);
+        return false;
+      }
+
+      EMPLOYEE = result.data;
+      CURRENT_EMPLOYEE_ID = EMPLOYEE.employee_id;
+
+      applyEmployeeProfile();
+      return true;
+
+    }catch(error){
+      console.error('Error loading current employee:', error);
+      toast('Failed to load employee session','error');
+      return false;
+    }
+  }
+
+  function getInitials(name){
+    if(!name) return 'EM';
+    return name
+      .split(' ')
+      .map(part => part[0])
+      .join('')
+      .substring(0, 2)
+      .toUpperCase();
+  }
+
+  function applyEmployeeProfile(){
+    const initials = getInitials(EMPLOYEE.name);
+
+    const sidebarAvatar = document.querySelector('.s-avatar');
+    if(sidebarAvatar) sidebarAvatar.textContent = initials;
+
+    const navAvatar = document.querySelector('.nav-avatar');
+    if(navAvatar) navAvatar.textContent = initials;
+
+    const sidebarName = document.querySelector('.s-foot-info span');
+    const sidebarId = document.querySelector('.s-foot-info small');
+    if(sidebarName) sidebarName.textContent = EMPLOYEE.name;
+    if(sidebarId) sidebarId.textContent = EMPLOYEE.employee_id;
+
+    const navName = document.getElementById('nav-emp-name');
+    const navEmail = document.getElementById('nav-emp-email');
+    if(navName) navName.textContent = EMPLOYEE.name;
+    if(navEmail) navEmail.textContent = EMPLOYEE.email || '-';
+
+    document.getElementById('prof-id').textContent = EMPLOYEE.employee_id;
+    document.getElementById('prof-name').textContent = EMPLOYEE.name;
+    document.getElementById('prof-dept').textContent = EMPLOYEE.department;
+    document.getElementById('prof-email').textContent = EMPLOYEE.email || '-';
+    document.getElementById('prof-phone').textContent = EMPLOYEE.phone || '-';
+
+    const empIdCard = document.getElementById('stat-emp-id');
+    if(empIdCard) empIdCard.textContent = EMPLOYEE.employee_id;
+  }
+
+  async function loadEmployeeAttendance(){
+    try{
+      const res = await fetch(`/api/attendance/${CURRENT_EMPLOYEE_ID}`);
+      const result = await res.json();
+
+      if(!result.success) return;
+
+      attendance = result.data.map(row => ({
+        date: row.date,
+        login: row.login_time || '--',
+        logout: row.logout_time || '--',
+        status: row.status
+      }));
+
+      renderAttendanceTable(attendance);
+      updateDashboardStats();
+      initChart();
+    }catch(e){
+      console.error(e);
+    }
+  }
+
+  function renderAttendanceTable(data){
+    const body = document.getElementById('att-body');
+    if(!body) return;
+    body.innerHTML = '';
+
+    if(data.length === 0){
+      body.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:30px;color:#94a3b8">No attendance records found.</td></tr>';
+      return;
+    }
+
+    data.forEach(row => {
+      const tr = document.createElement('tr');
+      const statusClass = row.status.toLowerCase();
+      tr.innerHTML = `
+        <td>${row.date}</td>
+        <td>${row.login}</td>
+        <td>${row.logout}</td>
+        <td><span class="badge ${statusClass}">${row.status}</span></td>
+      `;
+      body.appendChild(tr);
+    });
+  }
+
+  function filterAttendance(val){
+    const query = val.toLowerCase();
+    const filtered = attendance.filter(a => 
+      a.date.toLowerCase().includes(query) || 
+      a.status.toLowerCase().includes(query)
+    );
+    renderAttendanceTable(filtered);
+  }
+
+  function updateDashboardStats(){
+    const today = new Date().toISOString().split('T')[0];
+    const record = attendance.find(a => a.date === today);
+
+    if(record){
+      document.getElementById('loginTime').textContent = record.login;
+      document.getElementById('logoutTime').textContent = record.logout;
+      document.getElementById('todayStatus').textContent = record.status;
+    }
+  }
+
+  function initChart(){
+    const ctx = document.getElementById('attendanceChart');
+    if(!ctx) return;
+
+    const counts = {
+      Present: attendance.filter(a => a.status === 'Present').length,
+      Late: attendance.filter(a => a.status === 'Late').length,
+      Absent: attendance.filter(a => a.status === 'Absent').length
+    };
+
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Present', 'Late', 'Absent'],
+        datasets: [{
+          data: [counts.Present, counts.Late, counts.Absent],
+          backgroundColor: ['#059669', '#d97706', '#dc2626'],
+          borderWidth: 0,
+          hoverOffset: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+        },
+        cutout: '70%'
+      }
+    });
+  }
+
+  function toggleSidebar(){
+    collapsed = !collapsed;
+    const sb = document.getElementById('sidebar');
+    const main = document.getElementById('main');
+    const icon = document.getElementById('toggle-icon');
+
+    if(collapsed){
+      sb.classList.add('collapsed');
+      main.classList.add('expanded');
+      icon.className = 'fas fa-chevron-right';
+    } else {
+      sb.classList.remove('collapsed');
+      main.classList.remove('expanded');
+      icon.className = 'fas fa-chevron-left';
+    }
+  }
+
+  function toggleMob(){
+    document.getElementById('sidebar').classList.toggle('mob-open');
+  }
+
+  function goTo(sec, el){
+    document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+    document.getElementById(`sec-${sec}`).classList.add('active');
+
+    document.querySelectorAll('.s-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+
+    if(window.innerWidth <= 860){
+      document.getElementById('sidebar').classList.remove('mob-open');
+    }
+  }
+
+  async function doLogout(){
+    const res = await fetch('/logout');
+    if(res.ok) window.location.href = 'login.html';
+  }
+
+  function toggleEmpNotif(){
+    const box = document.getElementById('emp-notif-box');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function toast(msg, type='info'){
+    const box = document.getElementById('toast-box');
+    const t = document.createElement('div');
+    t.className = `t-msg ${type}`;
+    t.innerHTML = `
+      <i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i>
+      <span>${msg}</span>
+    `;
+    box.appendChild(t);
+    setTimeout(() => {
+      t.style.opacity = '0';
+      setTimeout(() => t.remove(), 300);
+    }, 3000);
+  }
+
+  // Webcam Logic
+  async function openCam(){
+    const video = document.getElementById('cam-feed');
+    const idle = document.getElementById('cam-idle');
+
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+      video.srcObject = camStream;
+      video.style.display = 'block';
+      idle.style.display = 'none';
+      toast('Camera started', 'success');
+    } catch (e) {
+      toast('Could not access camera', 'error');
+    }
+  }
+
+  async function checkIn(){
+    if(!camStream) { toast('Please open camera first', 'info'); return; }
+    await processAttendance('checkin');
+  }
+
+  async function checkOut(){
+    if(!camStream) { toast('Please open camera first', 'info'); return; }
+    await processAttendance('checkout');
+  }
+
+  async function processAttendance(action){
+    const video = document.getElementById('cam-feed');
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    const imgData = canvas.toDataURL('image/jpeg');
+
+    toast('Recognizing face...', 'info');
+
+    try {
+      const res = await fetch('/api/mark-attendance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: imgData, action: action })
+      });
+      const result = await res.json();
+
+      if(result.success){
+        toast(result.message, 'success');
+        loadEmployeeAttendance();
+      } else {
+        toast(result.message || 'Recognition failed', 'error');
+      }
+    } catch (e) {
+      toast('Server error', 'error');
+    }
+  }
+</script>
+
+</body>
+</html>
