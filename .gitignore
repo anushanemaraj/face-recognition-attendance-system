@@ -20,14 +20,15 @@ venv/
 .DS_Store
 Thumbs.db
 
-# Face datasets (can become very large)
-dataset/
-# OR use:
-# dataset/EMP*/
+# Face datasets
+dataset/*
+!dataset/README.md
 
-# Reports generated at runtime
+# Generated reports
 reports/*.pdf
 reports/*.csv
+!reports/README.md
 
 # Logs
 *.log
+reset_db.py
