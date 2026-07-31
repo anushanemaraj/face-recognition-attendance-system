@@ -1,0 +1,12 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.git
+.gitignore
+dataset/
+database/*.db
+reports/*.pdf
+reports/*.csv
+.vscode/
+.env
